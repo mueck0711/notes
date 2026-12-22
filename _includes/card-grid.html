@@ -20,7 +20,10 @@
 ' -%}
 
 {%- comment -%}
-  ---- 最新の更新: 定期便3系統（レポート・btc-news・分室）の最新1件ずつを1行に ----
+  ---- 最新の更新: 定期便3系統（レポート・週次リキャップ・btc-news）の最新1件ずつを1行に ----
+  分室（ステーブルコイン & RWA）は 2026-12-28 号から Rollup Daily（rollupdaily.com）へ移した
+  （→ dev/crypto-news/docs/adr/0016）。12/21 号までのページと索引は /stablecoin-rwa/ に残してあり、
+  入口（このタイルと sidebar の nav）だけを外した。
   過去の回は各系列の索引が持つので、トップでは最新の回だけを見せる（→ adr/0018）。
   1件だけを系列ごとの節に置くと、4列のグリッドに1枚で右3/4が空くので、1つの節に横並びにする。
   系列名は節見出しの代わりにタイル上端のラベル（.latest-label）が持つ。
@@ -59,25 +62,12 @@
       | where_exp: 'p', "p.url != '/btc-news/'"
       | sort: 'url' | last -%}
 
-{%- comment -%}
-  分室（crypto-news の stablecoin-rwa プロファイル）: btc-news と同じ形で、単位が「週」なだけ。
-  **各回（日付フォルダ）だけを拾う。** `/stablecoin-rwa/` の下には特集記事
-  （`/stablecoin-rwa/articles/…`）も入る（→ dev/crypto-news/docs/adr/0014）が、
-  このタイルは日付から `【MM/DD】` を組み `### ` の見出しをプレビューする作りなので、
-  特集記事が混じると**タイトルが `【/】` になり、プレビューも空になる**。
-{%- endcomment -%}
-{%- assign scrwa_page = site.pages
-      | where_exp: 'p', "p.url contains '/stablecoin-rwa/'"
-      | where_exp: 'p', "p.url != '/stablecoin-rwa/'"
-      | where_exp: 'p', "p.dir != '/stablecoin-rwa/articles/'"
-      | sort: 'url' | last -%}
-
 {%- comment -%} 1件だけなので見出しは 3 本でなく 5 本見せる（隣のレポートタイルと高さも近くなる）。 {%- endcomment -%}
 {%- assign headline_limit = 5 -%}
 
 <section class="tile-section">
   <h2 class="tile-heading">最新の更新</h2>
-  <p class="tile-lead">毎朝のマーケットレポートとニュース、日曜の週次リキャップ、月曜の分室の、それぞれ最新の回です。</p>
+  <p class="tile-lead">毎朝のマーケットレポートとニュース、日曜の週次リキャップの、それぞれ最新の回です。</p>
 
   <ul class="tile-grid latest-grid">
     {%- if report_card -%}
@@ -165,32 +155,6 @@
       </li>
     {%- endif -%}
 
-    {%- comment -%}
-      分室は launchd の初回実行まで 1 ページも存在しなかった。回が無いときはタイルごと出さない。
-      見出しの「[分室]」は sidebar の nav と同じ札で、**このタイルだけがビットコイン以外の主題**だと
-      分かるようにする。
-    {%- endcomment -%}
-    {%- if scrwa_page -%}
-      {%- assign date = scrwa_page.url | remove_first: '/stablecoin-rwa/' | remove: '/' -%}
-      {%- assign dparts = date | split: '-' -%}
-      {%- assign title = '【' | append: dparts[1] | append: '/' | append: dparts[2] | append: '】今週のステーブルコイン & RWA' -%}
-      {%- assign blocks = scrwa_page.content | split: '### ' -%}
-      <li class="tile latest-tile latest-tile--news">
-        <a class="tile-link" href="{{ scrwa_page.url | relative_url }}">
-          <span class="latest-label">[分室]ステーブルコイン &amp; RWA<span class="latest-cadence">毎週月曜</span></span>
-          <span class="tile-body">
-            <span class="tile-title">{{ title }}</span>
-            <ul class="tile-headlines">
-              {%- for block in blocks offset: 1 limit: headline_limit -%}
-                <li>{{ block | split: nl | first | strip }}</li>
-              {%- endfor -%}
-            </ul>
-            <span class="tile-meta">{{ date }}</span>
-          </span>
-        </a>
-        <p class="latest-more"><a href="{{ '/stablecoin-rwa/' | relative_url }}">すべての回 →</a></p>
-      </li>
-    {%- endif -%}
   </ul>
 </section>
 

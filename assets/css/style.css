@@ -1065,13 +1065,19 @@ img {
  * 見出しとプレビューが詰まるので、4 列は本文カラムが 1000px を超える 1400px 以上だけ。
  * それより狭いと 2 × 2 にする（3 系統だった頃の「レポートだけ全幅＋下段 2 列」は、
  * 4 枚目が 3 段目に 1 枚だけ落ちて右半分が空くのでやめた → dev/notes-design adr/0019）。 */
+/* 2026-12-22 に分室が Rollup Daily へ移り 3 系統に戻った（→ dev/crypto-news adr/0016）。
+ * 広い画面は 3 列。2 列の幅では 3 枚目が下段に 1 枚だけ落ちるので、その 1 枚（週次リキャップ）を全幅にする。
+ * 画像を持たない文字だけのタイルなので、全幅にしても間延びしない（レポートを全幅にすると画像が巨大になる）。 */
 .latest-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 @media (max-width: 1399px) {
   .latest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .latest-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1079,6 +1085,9 @@ img {
 @media (max-width: 559px) {
   .latest-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .latest-grid > li:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 
